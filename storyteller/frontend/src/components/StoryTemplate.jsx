@@ -9,9 +9,9 @@ function StoryTemplate({
   onBack
 }) {
 
-  // -----------------------------
-  // States
-  // -----------------------------
+  // ============================================================
+  // STATES
+  // ============================================================
 
   const [fullStory, setFullStory] = useState("");
 
@@ -29,19 +29,24 @@ function StoryTemplate({
 
   const [storyEnded, setStoryEnded] = useState(false);
 
-  // -----------------------------
-  // Typing Animation
-  // -----------------------------
+  const [endingPending, setEndingPending] = useState(false);
+
+
+  // ============================================================
+  // TYPING ANIMATION
+  // ============================================================
 
   useEffect(() => {
 
-    if (!currentScene) return;
+    if (!currentScene) {
+      return;
+    }
 
     let i = 0;
 
     setDisplayedText("");
-
     setShowChoices(false);
+
 
     const interval = setInterval(() => {
 
@@ -57,55 +62,103 @@ function StoryTemplate({
 
         clearInterval(interval);
 
-        // Add finished scene
-        setFullStory(prev =>
-          prev
-            ? prev + "\\n\\n" + currentScene
-            : currentScene
-        );
+
+        // Add completed scene to full story
+        setFullStory((prev) => {
+
+          if (prev) {
+            return (
+              prev +
+              "\n\n" +
+              currentScene
+            );
+          }
+
+          return currentScene;
+
+        });
+
 
         setDisplayedText("");
 
-        setTimeout(() => {
-          setShowChoices(true);
-        }, 500);
+
+        // ------------------------------------------------------
+        // FINAL SCENE
+        // ------------------------------------------------------
+
+        if (endingPending) {
+
+          setTimeout(() => {
+
+            setStoryEnded(true);
+            setEndingPending(false);
+
+          }, 500);
+
+        }
+
+
+        // ------------------------------------------------------
+        // NORMAL SCENE
+        // ------------------------------------------------------
+
+        else {
+
+          setTimeout(() => {
+
+            setShowChoices(true);
+
+          }, 500);
+
+        }
+
       }
 
     }, 20);
 
-    return () => clearInterval(interval);
 
-  }, [currentScene]);
+    return () => {
+      clearInterval(interval);
+    };
 
-  // -----------------------------
-  // Generate Story
-  // -----------------------------
+  }, [currentScene, endingPending]);
+
+
+  // ============================================================
+  // GENERATE STORY
+  // ============================================================
 
   const generateStory = async (userChoice = "") => {
 
     try {
 
       setLoading(true);
+      setShowChoices(false);
 
-      // Ending
-      if (turnCount >= 5) {
 
-        const endingText = `
-✨ Your journey has finally reached its end.
+      // ------------------------------------------------------
+      // TURN 5 = FINAL CHOICE
+      // ------------------------------------------------------
 
-The echoes of your choices will remain forever.
-        `;
+      const shouldEnd =
+        turnCount >= 5 &&
+        userChoice !== "";
 
-        setCurrentScene(endingText);
 
-        setChoices([]);
+      console.log(
+        "TURN:",
+        turnCount
+      );
 
-        setStoryEnded(true);
+      console.log(
+        "ENDING:",
+        shouldEnd
+      );
 
-        setLoading(false);
 
-        return;
-      }
+      // ------------------------------------------------------
+      // API REQUEST
+      // ------------------------------------------------------
 
       const res = await fetch(
         "http://127.0.0.1:8000/generate-story",
@@ -117,42 +170,140 @@ The echoes of your choices will remain forever.
           },
 
           body: JSON.stringify({
-            genre,
-            choice: userChoice
+
+            genre: genre,
+
+            choice: userChoice,
+
+            story_so_far: fullStory,
+
+            turn: turnCount,
+
+            max_turns: 5
+
           })
         }
       );
 
+
       const data = await res.json();
 
-      console.log(data);
 
-      setCurrentScene(data.story);
+      // ------------------------------------------------------
+      // DEBUG
+      // ------------------------------------------------------
 
-      setChoices(data.choices || []);
+      console.log(
+        "AI RESPONSE:",
+        JSON.stringify(data, null, 2)
+      );
 
-      setTurnCount(prev => prev + 1);
+
+      // ------------------------------------------------------
+      // ERROR
+      // ------------------------------------------------------
+
+      if (data.error) {
+
+        console.error(
+          "AI ERROR:",
+          data.error
+        );
+
+        setLoading(false);
+
+        return;
+      }
+
+
+      // ------------------------------------------------------
+      // CLEAN STORY
+      // ------------------------------------------------------
+
+      const storyText = (
+        data.story || ""
+      )
+        .replace(/\\n/g, "\n")
+        .trim();
+
+
+      if (!storyText) {
+
+        console.error(
+          "AI returned empty story."
+        );
+
+        setLoading(false);
+
+        return;
+      }
+
+
+      // ------------------------------------------------------
+      // SET SCENE
+      // ------------------------------------------------------
+
+      setCurrentScene(storyText);
+
+
+      // ------------------------------------------------------
+      // SET CHOICES
+      // ------------------------------------------------------
+
+      setChoices(
+        data.choices || []
+      );
+
+
+      // ------------------------------------------------------
+      // INCREASE TURN
+      // ------------------------------------------------------
+
+      setTurnCount(
+        (prev) => prev + 1
+      );
+
+
+      // ------------------------------------------------------
+      // FINAL SCENE
+      // ------------------------------------------------------
+
+      if (
+        shouldEnd ||
+        data.ended === true
+      ) {
+
+        setEndingPending(true);
+
+        setChoices([]);
+
+      }
 
     } catch (err) {
 
-      console.error(err);
+      console.error(
+        "Story generation error:",
+        err
+      );
 
     } finally {
 
       setLoading(false);
 
     }
+
   };
 
-  // -----------------------------
-  // Save Story
-  // -----------------------------
+
+  // ============================================================
+  // SAVE STORY
+  // ============================================================
 
   const saveStory = async () => {
 
     try {
 
-      await fetch(
+      const res = await fetch(
         "http://127.0.0.1:8000/stories",
         {
           method: "POST",
@@ -162,85 +313,163 @@ The echoes of your choices will remain forever.
           },
 
           body: JSON.stringify({
-            genre,
-            title,
+
+            genre: genre,
+
+            title: title,
+
             content: fullStory
+
           })
         }
       );
 
-      alert("Story saved successfully!");
+
+      if (!res.ok) {
+        throw new Error(
+          "Failed to save story"
+        );
+      }
+
+
+      alert(
+        "Story saved successfully!"
+      );
 
     } catch (err) {
 
-      console.error(err);
+      console.error(
+        "Save error:",
+        err
+      );
+
+      alert(
+        "Could not save story."
+      );
+
     }
+
   };
 
-  // -----------------------------
+
+  // ============================================================
   // UI
-  // -----------------------------
+  // ============================================================
 
   return (
 
-    <div className="min-h-screen w-full flex flex-col items-center bg-black text-white relative overflow-y-auto">
+    <div
+      className="
+        min-h-screen
+        w-full
+        flex
+        flex-col
+        items-center
+        bg-black
+        text-white
+        relative
+        overflow-y-auto
+      "
+    >
 
-      <div className={`absolute inset-0 ${glowColor}`}></div>
+      {/* Background glow */}
 
-      <div className="relative z-10 text-center px-6 max-w-3xl w-full py-10">
+      <div
+        className={`
+          absolute
+          inset-0
+          ${glowColor}
+        `}
+      />
 
-        {/* Title */}
+
+      {/* Main content */}
+
+      <div
+        className="
+          relative
+          z-10
+          text-center
+          px-6
+          max-w-3xl
+          w-full
+          py-10
+        "
+      >
+
+
+        {/* ====================================================
+            TITLE
+        ==================================================== */}
+
         <h1
-          className="text-5xl mb-6"
-          style={{ fontFamily: "'Cinzel', serif" }}
+          className="
+            text-5xl
+            mb-6
+          "
+          style={{
+            fontFamily: "'Cinzel', serif"
+          }}
         >
           {title}
         </h1>
 
-       {/* Start Button */}
-{!fullStory && (
 
-  <div className="flex flex-col items-center gap-4">
+        {/* ====================================================
+            BEGIN STORY
+        ==================================================== */}
 
-    <button
-      onClick={() => generateStory()}
+        {!fullStory && !loading && (
 
-      className={`
-        px-8
-        py-4
-        border
-        ${borderColor}
-        rounded-xl
-        ${buttonHover}
-        transition
-      `}
-    >
-      Begin Story
-    </button>
+          <div
+            className="
+              flex
+              flex-col
+              items-center
+              gap-4
+            "
+          >
 
-    {/* Back Button */}
-    <button
-      onClick={onBack}
-
-      className="
-        px-6
-        py-3
-        border
-        border-white/20
-        rounded-xl
-        hover:bg-white/10
-        transition
-      "
-    >
-      Back
-    </button>
-
-  </div>
-
-)}
+            <button
+              onClick={() => generateStory()}
+              className={`
+                px-8
+                py-4
+                border
+                ${borderColor}
+                rounded-xl
+                ${buttonHover}
+                transition
+              `}
+            >
+              Begin Story
+            </button>
 
 
-        {/* Story */}
+            <button
+              onClick={onBack}
+              className="
+                px-6
+                py-3
+                border
+                border-white/20
+                rounded-xl
+                hover:bg-white/10
+                transition
+              "
+            >
+              Back
+            </button>
+
+          </div>
+
+        )}
+
+
+        {/* ====================================================
+            STORY CARD
+        ==================================================== */}
+
         {(fullStory || displayedText) && (
 
           <div
@@ -256,6 +485,8 @@ The echoes of your choices will remain forever.
             "
           >
 
+            {/* Completed story */}
+
             {fullStory && (
 
               <p
@@ -270,6 +501,9 @@ The echoes of your choices will remain forever.
               </p>
 
             )}
+
+
+            {/* Current scene */}
 
             {displayedText && (
 
@@ -291,85 +525,151 @@ The echoes of your choices will remain forever.
 
         )}
 
-        {/* Choices */}
-        {showChoices && choices.length > 0 && !storyEnded && (
 
-          <div className="mt-6 flex flex-col gap-4">
+        {/* ====================================================
+            CHOICES
+        ==================================================== */}
 
-            {choices.map((choice, index) => (
+        {showChoices &&
+          choices.length === 2 &&
+          !storyEnded &&
+          !endingPending &&
+          !loading && (
 
-              <button
-                key={index}
+            <div
+              className="
+                mt-6
+                flex
+                flex-col
+                gap-4
+              "
+            >
 
-                onClick={() => generateStory(choice)}
+              {choices.map(
+                (choice, index) => (
 
-                className={`
-                  border
-                  ${borderColor}
-                  p-4
-                  rounded-xl
-                  ${buttonHover}
-                  transition-all
-                  duration-200
-                  text-left
-                `}
-              >
-                {choice}
-              </button>
+                  <button
+                    key={index}
+                    onClick={() =>
+                      generateStory(choice)
+                    }
+                    className={`
+                      border
+                      ${borderColor}
+                      p-4
+                      rounded-xl
+                      ${buttonHover}
+                      transition-all
+                      duration-200
+                      text-left
+                    `}
+                  >
+                    {choice}
+                  </button>
 
-            ))}
+                )
+              )}
 
-          </div>
+            </div>
 
-        )}
+          )}
 
-        {/* Loading */}
+
+        {/* ====================================================
+            LOADING
+        ==================================================== */}
+
         {loading && (
 
-          <p className="mt-6 text-gray-400 italic">
-            Thinking...
+          <p
+            className="
+              mt-6
+              text-gray-400
+              italic
+            "
+          >
+            The darkness stirs...
           </p>
 
         )}
 
-        {/* Ending */}
-        {storyEnded && (
 
-          <div className="mt-10">
+        {/* ====================================================
+            END
+        ==================================================== */}
+
+        {storyEnded && !loading && (
+
+          <div
+            className="
+              mt-10
+              flex
+              flex-col
+              items-center
+            "
+          >
 
             <h2
-              className="text-4xl text-yellow-400 mb-3"
-              style={{ fontFamily: "'Cinzel', serif" }}
+              className="
+                text-4xl
+                text-yellow-400
+                mb-6
+              "
+              style={{
+                fontFamily: "'Cinzel', serif"
+              }}
             >
               The End
             </h2>
 
-          </div>
 
-        )}
+            {/* Buttons */}
 
-        {/* Buttons */}
-        {fullStory && (
-
-          <div className="flex gap-4 justify-center mt-10">
-
-            <button
-              onClick={saveStory}
-
+            <div
               className="
-                px-6
-                py-3
-                border
-                border-green-400
-                rounded-xl
-                hover:bg-green-500/20
-                transition
+                flex
+                gap-4
+                justify-center
+                flex-wrap
               "
             >
-              Save Story
-            </button>
 
-            
+              {/* Save Story */}
+
+              <button
+                onClick={saveStory}
+                className="
+                  px-6
+                  py-3
+                  border
+                  border-green-400
+                  rounded-xl
+                  hover:bg-green-500/20
+                  transition
+                "
+              >
+                Save Story
+              </button>
+
+
+              {/* Back to Home */}
+
+              <button
+                onClick={onBack}
+                className="
+                  px-6
+                  py-3
+                  border
+                  border-white/30
+                  rounded-xl
+                  hover:bg-white/10
+                  transition
+                "
+              >
+                Back to Home
+              </button>
+
+            </div>
 
           </div>
 
@@ -378,6 +678,7 @@ The echoes of your choices will remain forever.
       </div>
 
     </div>
+
   );
 }
 
