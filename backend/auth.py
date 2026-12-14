@@ -11,6 +11,11 @@ from clerk_backend_api import (
 def require_user(request: Request) -> str:
     secret_key = os.getenv("CLERK_SECRET_KEY")
 
+    frontend_url = os.getenv(
+        "FRONTEND_URL",
+        "http://localhost:5173"
+    )
+
     if not secret_key:
         raise HTTPException(
             status_code=500,
@@ -21,7 +26,10 @@ def require_user(request: Request) -> str:
         request,
         AuthenticateRequestOptions(
             secret_key=secret_key,
-            authorized_parties=["http://localhost:5173"],
+            authorized_parties=[
+                frontend_url,
+                "http://localhost:5173",
+            ],
             accepts_token=["session_token"],
         ),
     )
