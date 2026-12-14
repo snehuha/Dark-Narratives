@@ -1,0 +1,525 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=Space+Mono:wght@400;700&display=swap");
+
+.dn {
+  --bg: #05030a;
+  --ink: #ece7f5;
+  --muted: #8d86a3;
+  --pink: #ff3d9a;
+  --cyan: #3ad1c9;
+  --gold: #ffd24a;
+  --violet: #8a5cff;
+
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Space Mono", monospace;
+  isolation: isolate;
+}
+
+.dn *,
+.dn *::before,
+.dn *::after {
+  box-sizing: border-box;
+}
+
+.dn__defs {
+  position: absolute;
+}
+
+/* ---------- background ---------- */
+
+/* starfield + nebula */
+.dn__stars {
+  position: absolute;
+  inset: 0;
+  z-index: -5;
+  background:
+    radial-gradient(1.5px 1.5px at 20px 30px, #fff, transparent),
+    radial-gradient(1px 1px at 90px 120px, #cfe3ff, transparent),
+    radial-gradient(1.5px 1.5px at 160px 60px, #ffe9b8, transparent),
+    radial-gradient(ellipse at 15% 10%, rgba(40, 80, 220, 0.35), transparent 50%),
+    radial-gradient(ellipse at 85% 85%, rgba(130, 60, 210, 0.3), transparent 50%),
+    radial-gradient(ellipse at 80% 15%, rgba(20, 120, 180, 0.22), transparent 45%);
+  background-size: 230px 230px, 310px 310px, 170px 170px, 100% 100%, 100% 100%, 100% 100%;
+  animation: twinkle 6s ease-in-out infinite alternate;
+}
+
+/* cosmic orbit scene */
+.dn__cosmos {
+  position: absolute;
+  z-index: -4;
+  top: 50%;
+  left: 50%;
+  width: min(135vmin, 1100px);
+  height: min(135vmin, 1100px);
+  opacity: 0.9;
+  mix-blend-mode: screen;
+  -webkit-mask-image: radial-gradient(circle, #000 40%, transparent 72%);
+  mask-image: radial-gradient(circle, #000 40%, transparent 72%);
+  filter: drop-shadow(0 0 8px rgba(255, 190, 120, 0.35));
+  animation: cosmos-spin 140s linear infinite;
+}
+
+.dn__cosmos ellipse {
+  fill: none;
+}
+
+.dn__cosmos .disc ellipse {
+  stroke: url(#dn-iri);
+  stroke-width: 1.4;
+  stroke-dasharray: 90 8 4 8;
+  animation: spiral-flow 8s linear infinite;
+}
+
+.dn__cosmos .orbits ellipse {
+  stroke: rgba(210, 235, 255, 0.55);
+  stroke-width: 1.2;
+}
+
+.dn__cosmos .folds ellipse {
+  stroke: url(#dn-iri);
+  stroke-width: 7;
+  opacity: 0.6;
+  filter: blur(1.2px);
+}
+
+.dn__cosmos .axis {
+  stroke: #ffb347;
+  stroke-width: 2;
+  stroke-dasharray: 2 9;
+  stroke-linecap: round;
+  animation: spiral-flow 5s linear infinite;
+}
+
+.dn__cosmos .core {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: core-pulse 5s ease-in-out infinite;
+}
+
+@keyframes cosmos-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes core-pulse {
+  0%, 100% { transform: scale(0.9); opacity: 0.8; }
+  50%      { transform: scale(1.15); opacity: 1; }
+}
+
+@keyframes twinkle {
+  from { opacity: 0.75; }
+  to   { opacity: 1; }
+}
+
+/* iridescent ripple pool */
+.dn__portal {
+  position: absolute;
+  z-index: -3;
+  left: 50%;
+  bottom: -22vh;
+  width: min(140vw, 1200px);
+  aspect-ratio: 2 / 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    ellipse at center,
+    #000 0 6px,
+    var(--pink) 7px 8px,
+    #000 9px 14px,
+    var(--cyan) 15px 16px,
+    #000 17px 22px,
+    var(--gold) 23px 24px,
+    #000 25px 31px,
+    var(--violet) 32px 33px
+  );
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 15%, transparent 68%);
+  mask-image: radial-gradient(ellipse at center, #000 15%, transparent 68%);
+  filter: url(#dn-warp);
+  animation: hue 14s linear infinite;
+}
+
+/* moving spiral */
+.dn__spiral {
+  position: absolute;
+  z-index: -3;
+  top: 50%;
+  left: 50%;
+  width: min(120vmin, 950px);
+  height: min(120vmin, 950px);
+  opacity: 0.3;
+  -webkit-mask-image: radial-gradient(circle, #000 25%, transparent 72%);
+  mask-image: radial-gradient(circle, #000 25%, transparent 72%);
+  filter: url(#dn-warp);
+  animation:
+    spiral-spin 45s linear infinite,
+    spiral-breathe 9s ease-in-out infinite,
+    hue 14s linear infinite;
+}
+
+.dn__spiral .arm {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 60 10 6 10; /* broken, data-stream look */
+  animation: spiral-flow 6s linear infinite;
+}
+
+.dn__spiral .arm--b {
+  animation-duration: 9s;
+  animation-direction: reverse;
+}
+
+@keyframes spiral-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes spiral-breathe {
+  0%, 100% { scale: 1; }
+  50%      { scale: 1.12; }
+}
+
+@keyframes spiral-flow {
+  to { stroke-dashoffset: -172; }
+}
+
+.dn__vignette {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse at 50% 35%, transparent 20%, rgba(5, 3, 10, 0.85) 80%),
+    linear-gradient(180deg, rgba(5, 3, 10, 0.6), transparent 30%);
+  pointer-events: none;
+}
+
+/* scanlines */
+.dn__scan {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.035) 0 1px,
+    transparent 1px 3px
+  );
+  mix-blend-mode: overlay;
+}
+
+/* ---------- nav ---------- */
+
+.dn__nav {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px clamp(20px, 5vw, 64px);
+}
+
+.dn__logo {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.5rem;
+  font-style: italic;
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: 0.02em;
+}
+
+.dn__logo span {
+  color: var(--pink);
+}
+
+.dn__navlinks {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.dn__navlinks a {
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-decoration: none;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+
+.dn__navlinks a:hover {
+  color: var(--ink);
+}
+
+/* ---------- hero ---------- */
+
+.dn__hero {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(60px, 14vh, 140px) 20px clamp(80px, 18vh, 180px);
+  text-align: center;
+}
+
+.dn__eyebrow {
+  margin: 0 0 18px;
+  color: var(--cyan);
+  font-size: 0.75rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+}
+
+/* glitch title with RGB split */
+.glitch {
+  position: relative;
+  margin: 0;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(3rem, 12vw, 9rem);
+  font-weight: 500;
+  font-style: italic;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+
+  
+
+.dn__tagline {
+  min-height: 2.2em;
+  margin: 28px 0 36px;
+  max-width: 34ch;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(1.3rem, 3vw, 2rem);
+  font-style: italic;
+  color: var(--ink);
+  animation: tag-in 0.9s ease both;
+}
+
+.dn__cta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
+.dn__fine {
+  margin: 22px 0 0;
+  color: white;;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+}
+
+/* ---------- buttons ---------- */
+
+.btn {
+  position: relative;
+  padding: 14px 30px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: none;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.3s, background 0.3s;
+}
+
+.btn--primary {
+  color: #05030a;
+  background: linear-gradient(110deg, var(--gold), var(--pink) 50%, var(--violet));
+  background-size: 200% 100%;
+  box-shadow: 0 0 30px rgba(255, 61, 154, 0.4);
+  animation: shimmer 6s linear infinite;
+}
+
+.btn--primary:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 0 50px rgba(255, 61, 154, 0.7);
+}
+
+.btn--ghost {
+  border-color: rgba(236, 231, 245, 0.3);
+  backdrop-filter: blur(6px);
+}
+
+.btn--ghost:hover {
+  border-color: var(--cyan);
+  background: rgba(58, 209, 201, 0.08);
+  box-shadow: 0 0 24px rgba(58, 209, 201, 0.3);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 4px;
+}
+
+/* ---------- features ---------- */
+
+.dn__features {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 20px 80px;
+}
+
+.card {
+  padding: 28px;
+  border: 1px solid rgba(236, 231, 245, 0.12);
+  border-radius: 16px;
+  background: rgba(10, 6, 20, 0.6);
+  backdrop-filter: blur(10px);
+  transition: border-color 0.3s, transform 0.3s;
+}
+
+.card:hover {
+  border-color: var(--pink);
+  transform: translateY(-4px);
+}
+
+.card__no {
+  color: var(--pink);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+}
+
+.card h3 {
+  margin: 14px 0 10px;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.7rem;
+  font-style: italic;
+  font-weight: 500;
+}
+
+.card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+
+/* ---------- footer ---------- */
+
+.dn__footer {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 24px clamp(20px, 5vw, 64px);
+  border-top: 1px solid rgba(236, 231, 245, 0.08);
+  color: var(--muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+}
+
+/* ---------- animation ---------- */
+
+@keyframes hue {
+  to {
+    filter: url(#dn-warp) hue-rotate(360deg);
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes tag-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes glitch-a {
+  0%, 88%, 100% { clip-path: inset(0 0 100% 0); }
+  89% { clip-path: inset(10% 0 60% 0); transform: translate(-6px, 0); }
+  91% { clip-path: inset(55% 0 20% 0); transform: translate(5px, 0); }
+  93% { clip-path: inset(30% 0 45% 0); transform: translate(-4px, 0); }
+  95% { clip-path: inset(0 0 100% 0); }
+}
+
+@keyframes glitch-b {
+  0%, 86%, 100% { clip-path: inset(0 0 100% 0); }
+  87% { clip-path: inset(40% 0 35% 0); transform: translate(6px, 0); }
+  90% { clip-path: inset(5% 0 75% 0); transform: translate(-5px, 0); }
+  92% { clip-path: inset(65% 0 10% 0); transform: translate(4px, 0); }
+  94% { clip-path: inset(0 0 100% 0); }
+}
+
+@media (max-width: 640px) {
+  .dn__navlinks a {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dn *,
+  .dn *::before,
+  .dn *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.auth-page {
+  min-height: 100vh;
+  width: 100%;
+  background:
+    radial-gradient(
+      circle at 50% 30%,
+      rgba(138, 92, 255, 0.13),
+      transparent 45%
+    ),
+    #08080e;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 50px 20px;
+  gap: 28px;
+  color: white;
+}
+
+.auth-heading {
+  text-align: center;
+}
+
+.auth-heading p {
+  color: #a78bfa;
+  letter-spacing: 4px;
+  font-size: 11px;
+  margin-bottom: 14px;
+}
+
+.auth-heading h1 {
+  font-size: clamp(30px, 5vw, 46px);
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.auth-heading span {
+  color: #a1a1aa;
+  font-size: 14px;
+}

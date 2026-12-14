@@ -1,17 +1,28 @@
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
 # Python
+__pycache__/
+*.py[cod]
 venv/
 .venv/
-__pycache__/
 
 # Node
 node_modules/
-
-# Env files
-.env
-
-# Build files
 dist/
-build/
 
-# VS Code
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE
 .vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

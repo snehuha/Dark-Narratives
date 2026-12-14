@@ -1,61 +1,99 @@
-import { useState } from "react";
-import Landing from "./components/Landing.jsx";
+
+import { Routes, Route, useNavigate } from "react-router-dom";
+
+import Genre from "./components/Genre.jsx";
+import Discover from "./components/Discover.jsx";
 import Fantasy from "./components/Fantasy.jsx";
 import Horror from "./components/Horror.jsx";
 import Mystery from "./components/Mystery.jsx";
 import Scifi from "./components/Scifi.jsx";
 import SavedStories from "./components/SavedStories.jsx";
+
+import SignInPage from "./pages/SignInPage.jsx";
+import SignUpPage from "./pages/SignUpPage.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
+
 import "./index.css";
+import "./App.css";
 
 function App() {
-  const [page, setPage] = useState("landing");
+  const navigate = useNavigate();
 
   const handleSelectGenre = (genre) => {
-    if (genre === "Saved") {
-  setPage("saved");
-  }
-    if (genre === "Fantasy") {
-      setPage("fantasy");
+    switch (genre) {
+      case "Fantasy":
+        navigate("/fantasy");
+        break;
+      case "Horror":
+        navigate("/horror");
+        break;
+      case "Mystery":
+        navigate("/mystery");
+        break;
+      case "Sci-fi":
+        navigate("/scifi");
+        break;
+      case "Saved":
+        navigate("/saved");
+        break;
+      default:
+        console.warn("Unknown genre:", genre);
     }
-    if (genre === "Horror") {
-      setPage("horror");
-    }
-    if (genre === "Mystery") {
-      setPage("mystery");
-    }
-    if (genre === "Sci-fi") {
-      setPage("scifi");
-    }
-    // you can add others later
   };
 
   return (
   <>
-    {page === "landing" && (
-      <Landing
-     onSelectGenre={handleSelectGenre}
-     onOpenSaved={() => setPage("saved")}
-/>
-    )}
+    <Routes>
+      {/* Authentication */}
+      <Route path="/sign-in" element={<SignInPage />} />
+      <Route path="/sign-up" element={<SignUpPage />} />
 
-    {page === "fantasy" && (
-      <Fantasy onBack={() => setPage("landing")} />
-    )}
+      {/* Main landing page */}
+      <Route path="/" element={<Discover />} />
 
-    {page === "horror" && (
-      <Horror onBack={() => setPage("landing")} />
-    )}
+      {/* Genre selection */}
+      <Route
+        path="/genres"
+        element={
+          <Genre
+            onSelectGenre={handleSelectGenre}
+            onBack={() => navigate("/")}
+            onOpenSaved={() => navigate("/saved")}
+          />
+        }
+      />
 
-    {page === "mystery" && (
-      <Mystery onBack={() => setPage("landing")} />
-    )}
+      {/* Individual genres */}
+      <Route
+        path="/fantasy"
+        element={<Fantasy onBack={() => navigate("/genres")} />}
+      />
 
-    {page === "scifi" && (
-      <Scifi onBack={() => setPage("landing")} />
-    )}
-    {page === "saved" && (
-  <SavedStories onBack={() => setPage("landing")} />
-    )}
+      <Route
+        path="/horror"
+        element={<Horror onBack={() => navigate("/genres")} />}
+      />
+
+      <Route
+        path="/mystery"
+        element={<Mystery onBack={() => navigate("/genres")} />}
+      />
+
+      <Route
+        path="/scifi"
+        element={<Scifi onBack={() => navigate("/genres")} />}
+      />
+
+      {/* Protected Saved Stories */}
+      <Route
+        path="/saved"
+        element={
+          <ProtectedRoute>
+            <SavedStories onBack={() => navigate("/")} />
+          </ProtectedRoute>
+        }
+      />
+    </Routes>
   </>
 );
 }
