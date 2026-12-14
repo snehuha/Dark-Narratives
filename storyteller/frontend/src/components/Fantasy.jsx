@@ -82,7 +82,7 @@ const saveStory = async () => {
   try {
     const token = await getToken();
 
-    const response = await fetch(`${import.meta.env.VITE_API_URL}/stories`), {
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/generate-stories`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

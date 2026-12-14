@@ -82,7 +82,7 @@ export default function Scifi({ onBack }) {
         throw new Error("Please log in again.");
       }
 
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/stories`), {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/generate-stories`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
