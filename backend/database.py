@@ -1,4 +1,3 @@
-
 import os
 
 from sqlalchemy import create_engine
@@ -9,15 +8,20 @@ DATABASE_URL = os.getenv(
     "sqlite:///./stories.db"
 )
 
-# Support Render's PostgreSQL connection URL
+# Force SQLAlchemy to use psycopg2
 if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace(
         "postgres://",
+        "postgresql+psycopg2://",
+        1
+    )
+elif DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace(
         "postgresql://",
+        "postgresql+psycopg2://",
         1
     )
 
-# SQLite needs a special connection argument
 connect_args = {}
 
 if DATABASE_URL.startswith("sqlite"):
