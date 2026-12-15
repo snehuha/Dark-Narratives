@@ -78,7 +78,7 @@ export default function Mystery({ onBack }) {
         throw new Error("Please log in again.");
       }
 
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/generate-stories`, {
+      const response = await fetch(`https://dark-narratives.onrender.com/generate-stories`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

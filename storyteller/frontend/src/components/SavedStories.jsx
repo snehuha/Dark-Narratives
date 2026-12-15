@@ -28,7 +28,7 @@ function SavedStories({ onBack }) {
 
       // Fetch logged-in user details
       const userResponse = await fetch(
-        "http://127.0.0.1:8000/me",
+        "https://dark-narratives.onrender.com/me",
         { headers }
       );
 
@@ -41,7 +41,7 @@ function SavedStories({ onBack }) {
 
       // Fetch saved stories
       const storiesResponse = await fetch(
-        "http://127.0.0.1:8000/stories",
+        "https://dark-narratives.onrender.com/stories",
         { headers }
       );
 
